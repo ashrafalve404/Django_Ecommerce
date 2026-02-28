@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Assistant - STUDIO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container { 
+        height: 500px; 
+        display: flex; 
+        flex-direction: column; 
+        background: var(--light);
+        border-radius: 0;
+    }
+    .chat-messages { 
+        flex: 1; 
+        overflow-y: auto; 
+        padding: 1.5rem;
+    }
+    .message { 
+        margin-bottom: 1rem; 
+        padding: 1rem 1.25rem; 
+        border-radius: 0;
+        max-width: 80%;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    .message.user { 
+        background: var(--primary); 
+        color: white; 
+        margin-left: auto; 
+    }
+    .message.bot { 
+        background: #fff; 
+        border: 1px solid var(--border); 
+    }
+    .chat-input { 
+        display: flex; 
+        gap: 0; 
+        padding: 1rem;
+        background: #fff;
+        border-top: 1px solid var(--border);
+    }
+    .chat-input input {
+        border-radius: 0;
+        border: 1px solid var(--border);
+        padding: 0.75rem 1rem;
+    }
+    .chat-input input:focus {
+        border-color: var(--primary);
+        box-shadow: none;
+    }
+    .chat-input button {
+        border-radius: 0;
+        padding: 0.75rem 1.5rem;
+    }
+    .typing-indicator { 
+        display: none; 
+        padding: 1rem 1.25rem; 
+        background: #fff; 
+        border: 1px solid var(--border); 
+        max-width: 80%;
+    }
+    .typing-indicator span { 
+        display: inline-block; 
+        width: 8px; 
+        height: 8px; 
+        background: var(--secondary); 
+        border-radius: 50%; 
+        margin: 0 2px; 
+        animation: typing 1.4s infinite; 
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-title">Shopping Assistant</h2>
+
+<div class="card border-0">
+    <div class="card-body p-0">
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">
+                    Hi! I'm your personal shopping assistant. Ask me about our products, sizes, colors, or get recommendations.
+                </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span><span></span><span></span>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="userInput" class="form-control" placeholder="Type your message...">
+                <button class="btn btn-dark" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <p class="text-secondary mb-3" style="font-size: 0.9rem;">Try asking:</p>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-outline-dark btn-sm" onclick="quickAsk('What products do you have?')">What products do you have?</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="quickAsk('Show me men\'s clothing')">Show me men's clothing</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="quickAsk('What\'s the price range?')">What's the price range?</button>
+        <button class="btn btn-outline-dark btn-sm" onclick="quickAsk('Recommend something casual')">Recommend something casual</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    function quickAsk(message) {
+        userInput.value = message;
+        sendMessage();
+    }
+
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        addMessage(message, 'user');
+        userInput.value = '';
+
+        typingIndicator.style.display = 'block';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const response = await fetch('{% url "chatbot_api" %}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            const data = await response.json();
+            typingIndicator.style.display = 'none';
+            addMessage(data.response || 'Sorry, I encountered an error.', 'bot');
+        } catch (error) {
+            typingIndicator.style.display = 'none';
+            addMessage('Sorry, something went wrong. Please try again.', 'bot');
+        }
+    }
+
+    function addMessage(text, sender) {
+        const div = document.createElement('div');
+        div.className = `message ${sender}`;
+        div.textContent = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+</script>
+{% endblock %}

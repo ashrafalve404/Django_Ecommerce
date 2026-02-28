@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Cart - STUDIO{% endblock %}
+
+{% block content %}
+<h2 class="section-title">Shopping Bag</h2>
+
+{% if cart|length > 0 %}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr style="border-bottom: 1px solid var(--border);">
+                <th class="py-3" style="font-weight: 500;">Product</th>
+                <th class="py-3" style="font-weight: 500;">Price</th>
+                <th class="py-3" style="font-weight: 500;">Quantity</th>
+                <th class="py-3" style="font-weight: 500;">Total</th>
+                <th class="py-3"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in cart %}
+            <tr style="border-bottom: 1px solid var(--border);">
+                <td class="py-4">
+                    <div class="d-flex align-items-center">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                             style="width: 80px; height: 80px; object-fit: cover;" class="me-3">
+                        {% else %}
+                        <div class="bg-light me-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="bi bi-image text-secondary"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-0" style="font-weight: 600;">{{ item.product.name }}</h6>
+                            <small class="text-secondary">{{ item.product.category.name }}</small>
+                        </div>
+                    </div>
+                </td>
+                <td class="py-4">${{ item.price }}</td>
+                <td class="py-4">
+                    <form action="{% url 'cart_update' item.product.id %}" method="post" class="d-flex">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" 
+                               min="1" max="{{ item.product.stock }}" 
+                               class="form-control" style="width: 60px; border-radius: 0;">
+                        <button type="submit" class="btn btn-sm btn-outline-dark ms-2">Update</button>
+                    </form>
+                </td>
+                <td class="py-4" style="font-weight: 600;">${{ item.total_price }}</td>
+                <td class="py-4">
+                    <a href="{% url 'cart_remove' item.product.id %}" class="text-secondary">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-5 ms-auto">
+        <div class="card border-0" style="background: var(--light);">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-secondary">Subtotal</span>
+                    <span>${{ cart.get_total_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-secondary">Shipping</span>
+                    <span>Free</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <strong style="font-size: 1.1rem;">Total</strong>
+                    <strong style="font-size: 1.25rem;">${{ cart.get_total_price }}</strong>
+                </div>
+                <a href="{% url 'checkout' %}" class="btn btn-dark w-100">Checkout</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-bag" style="font-size: 4rem; color: var(--border);"></i>
+    <h4 class="mt-4 mb-2">Your bag is empty</h4>
+    <p class="text-secondary mb-4">Looks like you haven't added anything yet.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-dark">Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

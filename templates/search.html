@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Search - STUDIO{% endblock %}
+
+{% block content %}
+<h2 class="section-title">Search Results{% if query %} for "{{ query }}"{% endif %}</h2>
+
+{% if products %}
+<div class="row g-4">
+    {% for product in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card product-card h-100 border-0">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center">
+                <i class="bi bi-image text-secondary"></i>
+            </div>
+            {% endif %}
+            <div class="card-body px-0">
+                <p class="product-category mb-1">{{ product.category.name }}</p>
+                <h5 class="product-title">{{ product.name }}</h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="product-price">${{ product.price }}</span>
+                    {% if product.is_low_stock %}
+                    <span class="badge bg-warning badge-stock">Low Stock</span>
+                    {% elif product.is_out_of_stock %}
+                    <span class="badge bg-danger badge-stock">Sold Out</span>
+                    {% endif %}
+                </div>
+                <a href="{% url 'product_detail' product.id %}" class="stretched-link"></a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-search" style="font-size: 4rem; color: var(--border);"></i>
+    <h4 class="mt-4 mb-2">No results found</h4>
+    <p class="text-secondary mb-4">Try different keywords or browse our collection.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-dark">Browse All Products</a>
+</div>
+{% endif %}
+{% endblock %}

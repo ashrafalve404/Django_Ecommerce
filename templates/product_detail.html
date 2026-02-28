@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - STUDIO{% endblock %}
+
+{% block content %}
+<div class="row g-5">
+    <div class="col-md-6">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}" style="width: 100%;">
+        {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 500px;">
+            <i class="bi bi-image text-secondary" style="font-size: 4rem;"></i>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb" style="--bs-breadcrumb-divider: '>';">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-secondary text-decoration-none">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-secondary text-decoration-none">Shop</a></li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 style="font-size: 2rem; font-weight: 600; margin-bottom: 0.5rem;">{{ product.name }}</h1>
+        <p class="text-secondary mb-3">{{ product.category.name }}</p>
+        
+        <h2 class="mb-4" style="font-size: 2rem; font-weight: 600;">${{ product.price }}</h2>
+        
+        <div class="mb-4">
+            {% if product.is_out_of_stock %}
+            <span class="badge bg-danger badge-stock">Sold Out</span>
+            {% elif product.is_low_stock %}
+            <span class="badge bg-warning badge-stock">Only {{ product.stock }} left</span>
+            {% else %}
+            <span class="text-success"><i class="bi bi-check-circle"></i> In Stock</span>
+            {% endif %}
+        </div>
+        
+        <p class="mb-4" style="color: var(--secondary); line-height: 1.8;">{{ product.description }}</p>
+        
+        {% if not product.is_out_of_stock %}
+        <form action="{% url 'cart_add' product.id %}" method="post" class="d-flex gap-3 mb-4">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" 
+                   class="form-control" style="width: 80px; border-radius: 0;">
+            <button type="submit" class="btn btn-dark flex-grow-1">Add to Bag</button>
+        </form>
+        {% endif %}
+        
+        <hr style="margin: 2rem 0;">
+        
+        <div class="d-flex gap-4">
+            <div>
+                <small class="text-secondary d-block">Added</small>
+                <small>{{ product.created_at|date:"F d, Y" }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<section class="mt-5">
+    <h3 class="section-title">You May Also Like</h3>
+    <div class="row g-4">
+        {% for related in related_products %}
+        <div class="col-6 col-md-3">
+            <div class="card product-card h-100 border-0">
+                {% if related.image %}
+                <img src="{{ related.image.url }}" class="card-img-top" alt="{{ related.name }}">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    <i class="bi bi-image text-secondary"></i>
+                </div>
+                {% endif %}
+                <div class="card-body px-0">
+                    <p class="product-category mb-1">{{ related.category.name }}</p>
+                    <h5 class="product-title">{{ related.name }}</h5>
+                    <span class="product-price">${{ related.price }}</span>
+                    <a href="{% url 'product_detail' related.id %}" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

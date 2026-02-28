@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - STUDIO{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control {
+        border-radius: 0;
+        border: 1px solid var(--border);
+        padding: 0.75rem 1rem;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: none;
+    }
+    .helptext {
+        font-size: 0.8rem;
+        color: var(--secondary);
+        display: block;
+        margin-top: 0.25rem;
+    }
+    ul.errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    ul.errorlist li {
+        color: #dc3545;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h2 class="section-title text-center">Create Account</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label" style="font-weight: 500;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <span class="helptext">{{ field.help_text }}</span>
+                {% endif %}
+                {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-dark w-100">Create Account</button>
+        </form>
+        
+        <p class="text-center mt-4 text-secondary">
+            Already have an account? 
+            <a href="{% url 'login' %}" class="text-dark text-decoration-none fw-medium">Sign in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
